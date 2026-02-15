@@ -1,5 +1,8 @@
 #include "vec3.h"
 #include "draw.h"
+#include <filesystem>
+
+namespace fs = std::filesystem;
 
 
 bool insideSquare(int x, int y, int cx, int cy, int halfsize) {
@@ -8,6 +11,17 @@ bool insideSquare(int x, int y, int cx, int cy, int halfsize) {
 }
 
 int main() {
+
+    fs::remove("output.mp4");
+    std::string folder = "frames";
+    if (!fs::exists(folder)) {
+        fs::create_directory(folder);
+    }
+
+    for (const auto& entry : fs::directory_iterator(folder)) {
+        fs::remove(entry);
+    }
+
     char buf[256];
 
     // Image
@@ -24,29 +38,29 @@ int main() {
     double depth = 0.0;
 
 
-    for (int i = 0; i < 360; i++) {
-        depth += 5;
-        snprintf(buf, sizeof(buf), "frames/output-%03d.ppm", i);
+    for (int i = 0; i < 100; i++) {
+        depth += 15;
+        snprintf(buf, sizeof(buf), "frames/output-%02d.ppm", i);
         const char *output_path = buf;
         FILE *f = fopen(output_path, "wb");
         fprintf(f, "P3\n");
         fprintf(f, "%d %d\n", image_width, image_height);
         fprintf(f, "255\n");
-        int radius = 5;
+        int radius = 2;
 
         double scale = double(dz) / double(dz + depth);
 
-        int xtl = image_width/2 - int(100 * scale);
-        int ytl = image_height/2 - int(100 * scale);
+        int xtl = image_width/2 - int(50 * scale);
+        int ytl = image_height/2 - int(50 * scale);
 
-        int xtr = image_width/2 + int(100 * scale);
-        int ytr = image_height/2 - int(100 * scale);
+        int xtr = image_width/2 + int(50 * scale);
+        int ytr = image_height/2 - int(50 * scale);
 
-        int xbl = image_width/2 - int(100 * scale);
-        int ybl = image_height/2 + int(100 * scale);
+        int xbl = image_width/2 - int(50 * scale);
+        int ybl = image_height/2 + int(50 * scale);
 
-        int xbr = image_width/2 + int(100 * scale);
-        int ybr = image_height/2 + int(100 * scale);
+        int xbr = image_width/2 + int(50 * scale);
+        int ybr = image_height/2 + int(50 * scale);
 
         
         for (int y = 0; y < image_height; y++){
